@@ -6,10 +6,13 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.tinkoff.android_homework.R
+import com.tinkoff.android_homework.presentation.adapter.OperationAdapter
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
@@ -17,6 +20,7 @@ import kotlinx.coroutines.launch
 class MainActivity : AppCompatActivity() {
 
     private val viewModel by viewModels<MainViewModel>()
+    private val operationAdapter = OperationAdapter()
 
     private lateinit var operationsRecyclerView: RecyclerView
     private lateinit var totalSum: TextView
@@ -39,32 +43,35 @@ class MainActivity : AppCompatActivity() {
 
         subscribeToOperations()
         subscribeToTotal()
-
     }
 
     private fun subscribeToTotal() {
         lifecycleScope.launch {
-            viewModel.total.collect { totalItem ->
-                income.text = totalItem?.income.toString()
-                outcome.text = totalItem?.outcome.toString()
-                totalSum.text = totalItem?.total.toString()
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.total.collect { totalItem ->
+                    income.text = totalItem?.income.toString()
+                    outcome.text = totalItem?.outcome.toString()
+                    totalSum.text = totalItem?.total.toString()
 
-                Log.e("TAGRTRT", "totalItem?.progress :${totalItem?.progress}")
-                progressBar.progress = totalItem?.progress?.toInt() ?: 0
+                    Log.e("TAGRTRT", "totalItem?.progress :${totalItem?.progress}")
+                    progressBar.progress = totalItem?.progress?.toInt() ?: 0
+                }
             }
         }
     }
 
     private fun subscribeToOperations() {
         lifecycleScope.launch {
-            viewModel.operations.collect {
-                // TODO Добавить сущности операций в адаптер
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.operations.collect { operations ->
+                    operationAdapter.data = operations
+                }
             }
         }
     }
 
     private fun initOperationsRecycler() {
-        //  TODO Добавить адаптер для ресайклера
-        operationsRecyclerView.layoutManager = LinearLayoutManager(baseContext)
+        operationsRecyclerView.layoutManager = LinearLayoutManager(this)
+        operationsRecyclerView.adapter = operationAdapter
     }
 }
