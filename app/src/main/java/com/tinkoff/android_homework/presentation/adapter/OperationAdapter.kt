@@ -7,8 +7,8 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.tinkoff.android_homework.R
-import com.tinkoff.android_homework.domain.main.entities.OperationType
 import com.tinkoff.android_homework.presentation.model.operations.OperationItem
+import com.tinkoff.android_homework.presentation.model.operations.OperationType
 
 class OperationAdapter(
     private val onItemClick: (OperationItem) -> Unit = {}
