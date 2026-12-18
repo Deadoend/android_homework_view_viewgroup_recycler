@@ -33,7 +33,7 @@
         app:layout_constraintEnd_toStartOf="@id/operation_amount"
         app:layout_constraintStart_toEndOf="@id/operation_icon"
         app:layout_constraintTop_toTopOf="parent"
-        tools:text="Заработная плата" />
+        tools:text="Salary" />
 
     <TextView
         android:id="@+id/operation_amount"
